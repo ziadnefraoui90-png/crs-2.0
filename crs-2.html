@@ -258,10 +258,10 @@ const PL=[0,1].map(()=>{const l=new THREE.PointLight(0x2255ff,0,32,1.6);sc.add(l
 function lightStep(){const nw=performance.now();if(S.go&&nw>(S.svn||0)){S.svn=nw+20000;saveGame()}const ph=(performance.now()/170|0)%2;gyroMats.forEach((m,i)=>{m.emissiveIntensity=(ph===i)?2.2:.15});flashObjs.forEach(o=>{if(o.pool)o.sp.material.opacity=ph?.28:.1;else o.sp.material.opacity=(ph===(o.s>0?1:0))?.9:.05});
  const nr=trucks.map(k=>[Math.hypot(k.position.x-cam.position.x,k.position.z-cam.position.z),k]).sort((a,b)=>a[0]-b[0]);PL.forEach((l,i)=>{const k=nr[i][1];l.position.set(k.position.x,4.2,k.position.z);l.intensity=ph?2.4:.6;l.color.setHex(ph?0x2a5cff:0x1a3fd0)})}
 
-const CFG=(()=>{try{return JSON.parse(localStorage.getItem('crs_cfg'))||{}}catch(e){return{}}})();if(CFG.vol===undefined)CFG.vol=70;if(CFG.mus===undefined)CFG.mus=1;if(CFG.sens===undefined)CFG.sens=1;if(CFG.q===undefined)CFG.q='auto';
+const CFG=(()=>{try{return JSON.parse(localStorage.getItem('crs_cfg'))||{}}catch(e){return{}}})();if(CFG.vol===undefined)CFG.vol=70;if(CFG.mus===undefined)CFG.mus=1;if(CFG.sens===undefined)CFG.sens=1;if(CFG.q===undefined)CFG.q='2';
 function saveCfg(){try{localStorage.setItem('crs_cfg',JSON.stringify(CFG))}catch(e){}}
 S.autoQuality=AUTO_Q;S.autoScale=1;
-if(CFG.adaptiveQualityVersion!==1){CFG.q='auto';CFG.adaptiveQualityVersion=1;saveCfg()}
+if(CFG.adaptiveQualityVersion!==2){if(CFG.q==='auto')CFG.q='2';CFG.adaptiveQualityVersion=2;saveCfg()}
 function applyCfg(){S.sens=CFG.sens;if(AU.m)AU.m.gain.value=CFG.vol/100*.7;try{const q=CFG.q==='auto'?S.autoQuality:+CFG.q,scale=CFG.q==='auto'?S.autoScale:1;R.setPixelRatio((q===0?.75:q===1?Math.min(devicePixelRatio||1,1):Math.min(devicePixelRatio||1,1.5))*scale);R.setSize(innerWidth,innerHeight);if(R.shadowMap.enabled!==(q>0)){R.shadowMap.enabled=q>0;sc.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{m.needsUpdate=true})})}sun.castShadow=q>0;sun.shadow.mapSize.set(q===2&&!IS_T?2048:1024,q===2&&!IS_T?2048:1024)}catch(e){}}
 function saveGame(next){try{localStorage.setItem('crs_save',JSON.stringify({name:S.name,arr:S.arr,wal:S.wal,vest:S.vest,lvl:S.lvl,wave:S.wave+(next?1:0),rec:S.rec||0,gas:S.gas,ri:S.ri,prop:S.prop}))}catch(e){}}
 function loadGame(){try{const d=JSON.parse(localStorage.getItem('crs_save'));if(d&&d.wave){S.name=d.name||'Dupont';S.arr=d.arr||0;S.wal=d.wal||0;S.vest=d.vest||0;S.lvl=d.lvl||0;S.wave=Math.max(0,d.wave-1);S.rec=d.rec||0;if(d.gas!==undefined)S.gas=d.gas;S.ri=d.ri||0;S.prop=d.prop===undefined?100:d.prop;S.loaded=1;return true}}catch(e){}return false}
